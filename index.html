@@ -24,14 +24,14 @@ body{
   box-shadow:0 3px 15px #0002;
 }
 h2{text-align:center;color:#123d70}
-input,button{
+input,button,select{
   width:100%;
   padding:13px;
   margin:8px 0;
   border-radius:7px;
   font-size:16px;
 }
-input{border:1px solid #bbb}
+input,select{border:1px solid #bbb}
 button{
   border:0;
   background:#164b83;
@@ -48,6 +48,14 @@ button.secondary{background:#687789}
   white-space:pre-wrap;
   overflow-wrap:anywhere;
 }
+.member-card{
+  border:1px solid #ccc;
+  padding:12px;
+  margin:10px 0;
+  border-radius:8px;
+  overflow-wrap:anywhere;
+}
+.member-card p{line-height:1.5}
 </style>
 </head>
 
@@ -96,10 +104,16 @@ placeholder="New Password (minimum 6 characters)">
 <button class="secondary" onclick="backDashboard()">Back</button>
 </div>
 
-<!-- MEMBER / ADMIN DASHBOARD -->
+<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 <h3 id="welcome"></h3>
 <p id="memberInfo"></p>
+
+<button id="adminPanelButton"
+class="secondary hidden"
+onclick="loadAdminMembers()">
+सदस्य व्यवस्थापन (Admin)
+</button>
 
 <button id="profileButton" class="secondary"
 onclick="showProfile()">Update Profile</button>
@@ -128,6 +142,21 @@ onclick="showChange()">Change Password</button>
 <button class="secondary" onclick="backDashboard()">Back to Dashboard</button>
 </div>
 
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="hidden">
+<h3>Admin - Member Management</h3>
+
+<input id="memberSearch"
+placeholder="नाव / Member ID / Email / Mobile शोधा"
+oninput="filterAdminMembers()">
+
+<div id="memberList"></div>
+
+<button class="secondary" onclick="backDashboard()">
+Back to Dashboard
+</button>
+</div>
+
 <div id="message" class="msg">कृपया Login करा.</div>
 
 </div>
@@ -137,6 +166,7 @@ onclick="showChange()">Change Password</button>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
+// FIREBASE CONFIG
 const firebaseConfig = {
   apiKey: "AIzaSyBAKw9sUyKFBoPXY8NpwmGA-GSx6hPKk84",
   authDomain: "ihrao-7e029.firebaseapp.com",
@@ -155,33 +185,40 @@ const db = firebase.firestore();
 
 let currentMemberData = null;
 let currentUserIsAdmin = false;
+let adminMembers = [];
 
+// MESSAGE
 function msg(t){
   document.getElementById("message").textContent = t;
 }
 
+// HIDE ALL SCREENS
 function hideAll(){
   [
     "loginBox",
     "registerBox",
     "changeBox",
     "dashboard",
-    "profileBox"
+    "profileBox",
+    "adminPanel"
   ].forEach(id=>{
     document.getElementById(id).classList.add("hidden");
   });
 }
 
+// SHOW LOGIN
 function showLogin(){
   hideAll();
   document.getElementById("loginBox").classList.remove("hidden");
 }
 
+// SHOW REGISTRATION
 function showRegister(){
   hideAll();
   document.getElementById("registerBox").classList.remove("hidden");
 }
 
+// SHOW CHANGE PASSWORD
 function showChange(){
   if(!auth.currentUser){
     msg("आधी Login करा.");
@@ -192,7 +229,13 @@ function showChange(){
   document.getElementById("changeBox").classList.remove("hidden");
 }
 
+// BACK TO DASHBOARD
 function backDashboard(){
+  if(!auth.currentUser){
+    showLogin();
+    return;
+  }
+
   hideAll();
   document.getElementById("dashboard").classList.remove("hidden");
 }
@@ -226,7 +269,9 @@ async function login(){
 
         document.getElementById("welcome").textContent = "नमस्कार, Admin";
         document.getElementById("memberInfo").textContent = "Admin Login यशस्वी.";
+
         document.getElementById("profileButton").style.display = "none";
+        document.getElementById("adminPanelButton").classList.remove("hidden");
 
         msg("Admin Login यशस्वी.");
         return;
@@ -261,6 +306,7 @@ async function login(){
       "Member ID: " + (data.memberId || "अद्याप उपलब्ध नाही");
 
     document.getElementById("profileButton").style.display = "block";
+    document.getElementById("adminPanelButton").classList.add("hidden");
 
     msg("Member Login यशस्वी.");
 
@@ -269,7 +315,7 @@ async function login(){
   }
 }
 
-// SHOW PROFILE FORM
+// SHOW MEMBER PROFILE
 function showProfile(){
   if(!auth.currentUser || !currentMemberData || currentUserIsAdmin){
     msg("Profile Update उपलब्ध नाही.");
@@ -289,7 +335,7 @@ function showProfile(){
   document.getElementById("profileBox").classList.remove("hidden");
 }
 
-// SAVE PROFILE
+// SAVE MEMBER PROFILE
 async function updateProfile(){
   const name = document.getElementById("editName").value.trim();
   const phone = document.getElementById("editPhone").value.trim();
@@ -321,9 +367,10 @@ async function updateProfile(){
     document.getElementById("welcome").textContent =
       "नमस्कार, " + name;
 
-    hideAll();
-    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("memberInfo").textContent =
+      "Member ID: " + (currentMemberData.memberId || "अद्याप उपलब्ध नाही");
 
+    backDashboard();
     msg("Profile Update यशस्वी.");
 
   }catch(e){
@@ -331,7 +378,7 @@ async function updateProfile(){
   }
 }
 
-// REGISTRATION
+// MEMBER REGISTRATION
 async function register(){
   const name = document.getElementById("regName").value.trim();
   const phone = document.getElementById("regPhone").value.trim();
@@ -358,6 +405,8 @@ async function register(){
 
     await auth.signOut();
     showLogin();
+
+    document.getElementById("regPassword").value = "";
 
     msg("Registration यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
 
@@ -409,7 +458,7 @@ async function changePassword(){
   }
 }
 
-// WEBSITE
+// OPEN IHRAO WEBSITE
 function goWebsite(){
   window.location.href = "https://www.ihrao.uk/";
 }
@@ -421,14 +470,247 @@ async function logout(){
 
     currentMemberData = null;
     currentUserIsAdmin = false;
+    adminMembers = [];
 
     document.getElementById("password").value = "";
-    showLogin();
+    document.getElementById("memberSearch").value = "";
 
+    showLogin();
     msg("Logout यशस्वी.");
 
   }catch(e){
     msg("Logout त्रुटी: " + e.message);
+  }
+}
+
+// ADMIN: LOAD MEMBERS
+async function loadAdminMembers(){
+  if(!currentUserIsAdmin || !auth.currentUser){
+    msg("Admin अधिकार आवश्यक आहेत.");
+    return;
+  }
+
+  try{
+    hideAll();
+    document.getElementById("adminPanel").classList.remove("hidden");
+
+    msg("सदस्यांची माहिती लोड होत आहे...");
+
+    const snapshot = await db.collection("Members").get();
+
+    adminMembers = snapshot.docs.map(doc=>({
+      uid: doc.id,
+      ...doc.data()
+    }));
+
+    renderAdminMembers();
+    msg("सदस्यांची माहिती उपलब्ध झाली.");
+
+  }catch(e){
+    msg("सदस्य लोड त्रुटी: " + e.message);
+  }
+}
+
+// ADMIN: SEARCH MEMBERS
+function filterAdminMembers(){
+  renderAdminMembers();
+}
+
+// ADMIN: DISPLAY MEMBERS
+function renderAdminMembers(){
+  const search = document.getElementById("memberSearch")
+    .value.toLowerCase().trim();
+
+  const list = document.getElementById("memberList");
+  list.replaceChildren();
+
+  const filtered = adminMembers.filter(m=>
+    [m.name,m.email,m.memberId,m.phone]
+      .some(v=>String(v || "").toLowerCase().includes(search))
+  );
+
+  if(!filtered.length){
+    list.textContent = "सदस्य सापडला नाही.";
+    return;
+  }
+
+  filtered.forEach(m=>{
+    const card = document.createElement("div");
+    card.className = "member-card";
+
+    const info = document.createElement("p");
+    info.textContent =
+      "नाव: " + (m.name || "") +
+      "\nMember ID: " + (m.memberId || "ID नाही") +
+      "\nEmail: " + (m.email || "") +
+      "\nMobile: " + (m.phone || "") +
+      "\nStatus: " + (m.status || "");
+
+    const status = document.createElement("select");
+
+    ["pending","approved","rejected","suspended"].forEach(s=>{
+      const option = document.createElement("option");
+      option.value = s;
+      option.textContent = s;
+
+      if(m.status === s){
+        option.selected = true;
+      }
+
+      status.appendChild(option);
+    });
+
+    const update = document.createElement("button");
+    update.textContent = "Status Update";
+    update.onclick = ()=>updateMemberStatus(m.uid,status.value);
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit Member";
+    edit.className = "secondary";
+    edit.onclick = ()=>editAdminMember(m.uid);
+
+    const del = document.createElement("button");
+    del.textContent = "Delete Member";
+    del.className = "secondary";
+    del.onclick = ()=>deleteAdminMember(m.uid);
+
+    card.append(info,status,update,edit,del);
+    list.appendChild(card);
+  });
+}
+
+// ADMIN: UPDATE MEMBER STATUS
+async function updateMemberStatus(uid,newStatus){
+  if(!currentUserIsAdmin || !auth.currentUser){
+    msg("Admin अधिकार आवश्यक आहेत.");
+    return;
+  }
+
+  try{
+    const memberRef = db.collection("Members").doc(uid);
+    const doc = await memberRef.get();
+
+    if(!doc.exists){
+      throw new Error("सदस्य सापडला नाही.");
+    }
+
+    const data = doc.data();
+
+    await memberRef.update({
+      status: newStatus,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    if(data.memberId){
+      const publicRef = db.collection("PublicMembers").doc(data.memberId);
+
+      if(newStatus === "approved"){
+        // PublicMembers मध्ये फक्त आवश्यक सार्वजनिक माहिती
+        await publicRef.set({
+          name: data.name || "",
+          memberId: data.memberId,
+          status: "approved",
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }else{
+        await publicRef.delete();
+      }
+    }
+
+    msg("सदस्य Status Update झाला.");
+    await loadAdminMembers();
+
+  }catch(e){
+    msg("Status Update त्रुटी: " + e.message);
+  }
+}
+
+// ADMIN: EDIT MEMBER
+async function editAdminMember(uid){
+  if(!currentUserIsAdmin){
+    msg("Admin अधिकार आवश्यक आहेत.");
+    return;
+  }
+
+  const member = adminMembers.find(m=>m.uid === uid);
+
+  if(!member){
+    msg("सदस्य सापडला नाही.");
+    return;
+  }
+
+  const name = prompt("सदस्याचे नाव:",member.name || "");
+  if(name === null) return;
+
+  const phone = prompt("मोबाईल नंबर:",member.phone || "");
+  if(phone === null) return;
+
+  const address = prompt("पत्ता:",member.address || "");
+  if(address === null) return;
+
+  if(!name.trim() || !phone.trim() || !address.trim()){
+    msg("सर्व माहिती भरणे आवश्यक आहे.");
+    return;
+  }
+
+  try{
+    await db.collection("Members").doc(uid).update({
+      name: name.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    // Approved सदस्याचे PublicMembers नावही अपडेट करा
+    if(member.memberId && member.status === "approved"){
+      await db.collection("PublicMembers").doc(member.memberId).set({
+        name: name.trim(),
+        memberId: member.memberId,
+        status: "approved",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    msg("सदस्य माहिती Update झाली.");
+    await loadAdminMembers();
+
+  }catch(e){
+    msg("Edit त्रुटी: " + e.message);
+  }
+}
+
+// ADMIN: DELETE MEMBER RECORD
+async function deleteAdminMember(uid){
+  if(!currentUserIsAdmin || !auth.currentUser){
+    msg("Admin अधिकार आवश्यक आहेत.");
+    return;
+  }
+
+  if(!confirm("या सदस्याची Firestore नोंद कायमची Delete करायची आहे का?")){
+    return;
+  }
+
+  try{
+    const memberRef = db.collection("Members").doc(uid);
+    const doc = await memberRef.get();
+
+    if(!doc.exists){
+      throw new Error("सदस्य सापडला नाही.");
+    }
+
+    const data = doc.data();
+
+    if(data.memberId){
+      await db.collection("PublicMembers").doc(data.memberId).delete();
+    }
+
+    await memberRef.delete();
+
+    msg("सदस्याची Firestore नोंद Delete झाली.");
+    await loadAdminMembers();
+
+  }catch(e){
+    msg("Delete त्रुटी: " + e.message);
   }
 }
 </script>
