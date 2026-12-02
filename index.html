@@ -1,172 +1,116 @@
-
 <!DOCTYPE html>
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IHRAO Member Login</title>
-
+<title>IHRAO Member Portal</title>
 <style>
 *{box-sizing:border-box}
-body{
-  font-family:Arial,sans-serif;
-  background:#eef3fa;
-  margin:0;
-  padding:20px;
-  color:#222;
-}
-.container{
-  max-width:480px;
-  margin:25px auto;
-  background:white;
-  padding:24px;
-  border-radius:12px;
-  box-shadow:0 3px 15px #0002;
-}
-h2{text-align:center;color:#123d70}
-input,button,select{
-  width:100%;
-  padding:13px;
-  margin:8px 0;
-  border-radius:7px;
-  font-size:16px;
-}
-input,select{border:1px solid #bbb}
-button{
-  border:0;
-  background:#164b83;
-  color:white;
-  cursor:pointer;
-}
+body{font-family:Arial,sans-serif;background:#eef3fa;margin:0;padding:16px;color:#222}
+.container{max-width:760px;margin:20px auto;background:#fff;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0002}
+h2,h3{text-align:center;color:#123d70}
+input,button,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:7px;font-size:15px}
+input,select,textarea{border:1px solid #bbb}
+textarea{min-height:110px;resize:vertical}
+button{border:0;background:#164b83;color:#fff;cursor:pointer}
 button.secondary{background:#687789}
-.hidden{display:none}
-.msg{
-  padding:10px;
-  margin-top:10px;
-  border-radius:6px;
-  background:#eef3fa;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.member-card{
-  border:1px solid #ccc;
-  padding:12px;
-  margin:10px 0;
-  border-radius:8px;
-  overflow-wrap:anywhere;
-}
-.member-card p{line-height:1.5}
+button.danger{background:#a83232}
+.hidden{display:none!important}
+.msg{padding:10px;margin-top:10px;border-radius:6px;background:#eef3fa;white-space:pre-wrap;overflow-wrap:anywhere}
+.member-card{border:1px solid #ccc;padding:12px;margin:10px 0;border-radius:8px;overflow-wrap:anywhere}
+.member-card p{line-height:1.5;white-space:pre-wrap}
+.photo{width:90px;height:110px;object-fit:cover;border:1px solid #bbb;border-radius:5px;display:block;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+hr{border:0;border-top:1px solid #ddd;margin:18px 0}
+.small{font-size:13px;color:#555}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.container{padding:15px}}
+@media print{body{background:#fff;padding:0}.container{box-shadow:none;margin:0;max-width:none}.no-print{display:none!important}}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <h2>IHRAO Member Portal</h2>
-<p style="text-align:center">
-International Human Rights Ambassadors Organisation
-</p>
+<p style="text-align:center">International Human Rights Ambassadors Organisation</p>
 
-<!-- LOGIN -->
 <div id="loginBox">
 <h3>Member / Admin Login</h3>
-
 <input id="email" type="email" placeholder="Registered Email">
 <input id="password" type="password" placeholder="Password">
-
 <button onclick="login()">Login</button>
 <button class="secondary" onclick="forgotPassword()">Forgot Password</button>
 <button class="secondary" onclick="showRegister()">New Member Registration</button>
 </div>
 
-<!-- REGISTRATION -->
 <div id="registerBox" class="hidden">
 <h3>New Member Registration</h3>
-
 <input id="regName" placeholder="Full Name">
 <input id="regPhone" placeholder="Mobile Number">
 <input id="regAddress" placeholder="Address">
 <input id="regEmail" type="email" placeholder="Email">
 <input id="regPassword" type="password" placeholder="Create Password">
-
 <button onclick="register()">Register</button>
 <button class="secondary" onclick="showLogin()">Back to Login</button>
 </div>
 
-<!-- CHANGE PASSWORD -->
 <div id="changeBox" class="hidden">
 <h3>Change Password</h3>
-
-<input id="newPassword" type="password"
-placeholder="New Password (minimum 6 characters)">
-
+<input id="newPassword" type="password" placeholder="New Password (minimum 6 characters)">
 <button onclick="changePassword()">Update Password</button>
 <button class="secondary" onclick="backDashboard()">Back</button>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
-<h3 id="welcome"></h3>
-<p id="memberInfo"></p>
-
-<button id="adminPanelButton"
-class="secondary hidden"
-onclick="loadAdminMembers()">
-सदस्य व्यवस्थापन (Admin)
-</button>
-
-<button id="profileButton" class="secondary"
-onclick="showProfile()">Update Profile</button>
-
-<button class="secondary"
-onclick="showChange()">Change Password</button>
-
+<h3 id="welcome"></h3><p id="memberInfo"></p>
+<button id="adminPanelButton" class="secondary hidden" onclick="loadAdminMembers()">Admin Dashboard</button>
+<button id="profileButton" class="secondary" onclick="showProfile()">Update Profile</button>
+<button id="complaintButton" class="secondary" onclick="showComplaintForm()">Submit Complaint</button>
+<button id="myLettersButton" class="secondary" onclick="loadMyLetters()">My Appointment Letters</button>
+<button class="secondary" onclick="showChange()">Change Password</button>
 <button onclick="goWebsite()">Open IHRAO Website</button>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
 
-<!-- PROFILE UPDATE -->
 <div id="profileBox" class="hidden">
 <h3>Update Member Profile</h3>
-
-<label>Full Name</label>
-<input id="editName" placeholder="Full Name">
-
-<label>Mobile Number</label>
-<input id="editPhone" placeholder="Mobile Number">
-
-<label>Address</label>
-<input id="editAddress" placeholder="Address">
-
+<label>Full Name</label><input id="editName" placeholder="Full Name">
+<label>Mobile Number</label><input id="editPhone" placeholder="Mobile Number">
+<label>Address</label><input id="editAddress" placeholder="Address">
 <button onclick="updateProfile()">Save Changes</button>
 <button class="secondary" onclick="backDashboard()">Back to Dashboard</button>
 </div>
 
-<!-- ADMIN PANEL -->
+<div id="complaintBox" class="hidden">
+<h3>तक्रार / Complaint</h3>
+<input id="complaintSubject" placeholder="तक्रारीचा विषय">
+<textarea id="complaintText" placeholder="तक्रारीची माहिती लिहा"></textarea>
+<button onclick="submitComplaint()">तक्रार पाठवा</button>
+<button class="secondary" onclick="backDashboard()">Back</button>
+</div>
+
+<div id="myLettersBox" class="hidden">
+<h3>My Appointment Letters</h3><div id="myLettersList"></div>
+<button class="secondary" onclick="backDashboard()">Back</button>
+</div>
+
 <div id="adminPanel" class="hidden">
-<h3>Admin - Member Management</h3>
-
-<input id="memberSearch"
-placeholder="नाव / Member ID / Email / Mobile शोधा"
-oninput="filterAdminMembers()">
-
-<div id="memberList"></div>
-
-<button class="secondary" onclick="backDashboard()">
-Back to Dashboard
-</button>
+<h3>Admin Dashboard</h3>
+<div class="grid no-print">
+<button onclick="loadAdminMembers()">सदस्य व्यवस्थापन</button>
+<button onclick="loadComplaints()">तक्रारी व्यवस्थापन</button>
+<button onclick="showLetterForm()">Appointment Letter तयार करा</button>
+</div>
+<hr>
+<div id="adminContent"></div>
+<button class="secondary no-print" onclick="backDashboard()">Back to Dashboard</button>
 </div>
 
 <div id="message" class="msg">कृपया Login करा.</div>
-
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
-// FIREBASE CONFIG
 const firebaseConfig = {
   apiKey: "AIzaSyBAKw9sUyKFBoPXY8NpwmGA-GSx6hPKk84",
   authDomain: "ihrao-7e029.firebaseapp.com",
@@ -175,545 +119,213 @@ const firebaseConfig = {
   messagingSenderId: "611623504084",
   appId: "1:611623504084:web:3a4d355c05719d17549341"
 };
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+let currentMemberData=null, currentUserIsAdmin=false, currentAdminRole="", adminMembers=[];
 
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-let currentMemberData = null;
-let currentUserIsAdmin = false;
-let adminMembers = [];
-
-// MESSAGE
-function msg(t){
-  document.getElementById("message").textContent = t;
-}
-
-// HIDE ALL SCREENS
+const $=id=>document.getElementById(id);
+function msg(t){$("message").textContent=t;}
 function hideAll(){
-  [
-    "loginBox",
-    "registerBox",
-    "changeBox",
-    "dashboard",
-    "profileBox",
-    "adminPanel"
-  ].forEach(id=>{
-    document.getElementById(id).classList.add("hidden");
-  });
+ ["loginBox","registerBox","changeBox","dashboard","profileBox","complaintBox","myLettersBox","adminPanel"]
+ .forEach(id=>$(id).classList.add("hidden"));
 }
+function showLogin(){hideAll();$("loginBox").classList.remove("hidden");}
+function showRegister(){hideAll();$("registerBox").classList.remove("hidden");}
+function showChange(){if(!auth.currentUser)return msg("आधी Login करा.");hideAll();$("changeBox").classList.remove("hidden");}
+function backDashboard(){if(!auth.currentUser)return showLogin();hideAll();$("dashboard").classList.remove("hidden");}
+function goWebsite(){window.open("https://www.ihrao.uk/","_blank","noopener");}
 
-// SHOW LOGIN
-function showLogin(){
-  hideAll();
-  document.getElementById("loginBox").classList.remove("hidden");
-}
-
-// SHOW REGISTRATION
-function showRegister(){
-  hideAll();
-  document.getElementById("registerBox").classList.remove("hidden");
-}
-
-// SHOW CHANGE PASSWORD
-function showChange(){
-  if(!auth.currentUser){
-    msg("आधी Login करा.");
-    return;
-  }
-
-  hideAll();
-  document.getElementById("changeBox").classList.remove("hidden");
-}
-
-// BACK TO DASHBOARD
-function backDashboard(){
-  if(!auth.currentUser){
-    showLogin();
-    return;
-  }
-
-  hideAll();
-  document.getElementById("dashboard").classList.remove("hidden");
-}
-
-// LOGIN
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || !password){
-    msg("Email आणि Password भरा.");
-    return;
+ const email=$("email").value.trim(), password=$("password").value;
+ if(!email||!password)return msg("Email आणि Password भरा.");
+ try{
+  const result=await auth.signInWithEmailAndPassword(email,password),uid=result.user.uid;
+  const admin=await db.collection("Admins").doc(uid).get();
+  if(admin.exists && ["admin","super_admin"].includes(admin.data().role)){
+   currentUserIsAdmin=true;currentAdminRole=admin.data().role;currentMemberData=null;
+   $("welcome").textContent=currentAdminRole==="super_admin"?"नमस्कार, Super Admin":"नमस्कार, Admin";
+   $("memberInfo").textContent="Admin Login यशस्वी.";
+   $("profileButton").classList.add("hidden");$("complaintButton").classList.add("hidden");$("myLettersButton").classList.add("hidden");
+   $("adminPanelButton").classList.remove("hidden");hideAll();$("dashboard").classList.remove("hidden");msg("Admin Login यशस्वी.");return;
   }
-
-  try{
-    const result = await auth.signInWithEmailAndPassword(email,password);
-    const uid = result.user.uid;
-
-    // ADMIN CHECK
-    const admin = await db.collection("Admins").doc(uid).get();
-
-    if(admin.exists){
-      const role = admin.data().role;
-
-      if(role === "admin" || role === "super_admin"){
-        currentUserIsAdmin = true;
-        currentMemberData = null;
-
-        hideAll();
-        document.getElementById("dashboard").classList.remove("hidden");
-
-        document.getElementById("welcome").textContent = "नमस्कार, Admin";
-        document.getElementById("memberInfo").textContent = "Admin Login यशस्वी.";
-
-        document.getElementById("profileButton").style.display = "none";
-        document.getElementById("adminPanelButton").classList.remove("hidden");
-
-        msg("Admin Login यशस्वी.");
-        return;
-      }
-    }
-
-    // MEMBER CHECK
-    const member = await db.collection("Members").doc(uid).get();
-
-    if(!member.exists){
-      await auth.signOut();
-      throw new Error("सदस्य माहिती सापडली नाही.");
-    }
-
-    const data = member.data();
-
-    if(data.status !== "approved"){
-      await auth.signOut();
-      throw new Error("तुमचे सदस्यत्व अद्याप मंजूर झालेले नाही.");
-    }
-
-    currentUserIsAdmin = false;
-    currentMemberData = data;
-
-    hideAll();
-    document.getElementById("dashboard").classList.remove("hidden");
-
-    document.getElementById("welcome").textContent =
-      "नमस्कार, " + (data.name || "Member");
-
-    document.getElementById("memberInfo").textContent =
-      "Member ID: " + (data.memberId || "अद्याप उपलब्ध नाही");
-
-    document.getElementById("profileButton").style.display = "block";
-    document.getElementById("adminPanelButton").classList.add("hidden");
-
-    msg("Member Login यशस्वी.");
-
-  }catch(e){
-    msg("Login त्रुटी: " + e.message);
-  }
+  const snap=await db.collection("Members").doc(uid).get();
+  if(!snap.exists){await auth.signOut();throw Error("सदस्य माहिती सापडली नाही.");}
+  const data=snap.data();
+  if(data.status!=="approved"){await auth.signOut();throw Error("तुमचे सदस्यत्व अद्याप मंजूर झालेले नाही.");}
+  currentUserIsAdmin=false;currentAdminRole="";currentMemberData=data;
+  $("welcome").textContent="नमस्कार, "+(data.name||"Member");
+  $("memberInfo").textContent="Member ID: "+(data.memberId||"अद्याप उपलब्ध नाही");
+  $("profileButton").classList.remove("hidden");$("complaintButton").classList.remove("hidden");$("myLettersButton").classList.remove("hidden");
+  $("adminPanelButton").classList.add("hidden");hideAll();$("dashboard").classList.remove("hidden");msg("Member Login यशस्वी.");
+ }catch(e){msg("Login त्रुटी: "+e.message);}
 }
-
-// SHOW MEMBER PROFILE
-function showProfile(){
-  if(!auth.currentUser || !currentMemberData || currentUserIsAdmin){
-    msg("Profile Update उपलब्ध नाही.");
-    return;
-  }
-
-  document.getElementById("editName").value =
-    currentMemberData.name || "";
-
-  document.getElementById("editPhone").value =
-    currentMemberData.phone || "";
-
-  document.getElementById("editAddress").value =
-    currentMemberData.address || "";
-
-  hideAll();
-  document.getElementById("profileBox").classList.remove("hidden");
-}
-
-// SAVE MEMBER PROFILE
-async function updateProfile(){
-  const name = document.getElementById("editName").value.trim();
-  const phone = document.getElementById("editPhone").value.trim();
-  const address = document.getElementById("editAddress").value.trim();
-
-  if(!name || !phone || !address){
-    msg("सर्व माहिती भरा.");
-    return;
-  }
-
-  try{
-    if(!auth.currentUser || !currentMemberData || currentUserIsAdmin){
-      throw new Error("आधी Member Login करा.");
-    }
-
-    const uid = auth.currentUser.uid;
-
-    await db.collection("Members").doc(uid).update({
-      name: name,
-      phone: phone,
-      address: address,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    currentMemberData.name = name;
-    currentMemberData.phone = phone;
-    currentMemberData.address = address;
-
-    document.getElementById("welcome").textContent =
-      "नमस्कार, " + name;
-
-    document.getElementById("memberInfo").textContent =
-      "Member ID: " + (currentMemberData.memberId || "अद्याप उपलब्ध नाही");
-
-    backDashboard();
-    msg("Profile Update यशस्वी.");
-
-  }catch(e){
-    msg("Profile Update त्रुटी: " + e.message);
-  }
-}
-
-// MEMBER REGISTRATION
 async function register(){
-  const name = document.getElementById("regName").value.trim();
-  const phone = document.getElementById("regPhone").value.trim();
-  const address = document.getElementById("regAddress").value.trim();
-  const email = document.getElementById("regEmail").value.trim();
-  const password = document.getElementById("regPassword").value;
-
-  if(!name || !phone || !address || !email || password.length < 6){
-    msg("सर्व माहिती भरा. Password किमान 6 अक्षरांचा असावा.");
-    return;
-  }
-
-  try{
-    const result = await auth.createUserWithEmailAndPassword(email,password);
-
-    await db.collection("Members").doc(result.user.uid).set({
-      name: name,
-      phone: phone,
-      address: address,
-      email: email,
-      status: "pending",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    await auth.signOut();
-    showLogin();
-
-    document.getElementById("regPassword").value = "";
-
-    msg("Registration यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
-
-  }catch(e){
-    msg("Registration त्रुटी: " + e.message);
-  }
+ const name=$("regName").value.trim(),phone=$("regPhone").value.trim(),address=$("regAddress").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;
+ if(!name||!phone||!address||!email||password.length<6)return msg("सर्व माहिती भरा. Password किमान 6 अक्षरांचा असावा.");
+ try{
+  const r=await auth.createUserWithEmailAndPassword(email,password);
+  await db.collection("Members").doc(r.user.uid).set({name,phone,address,email,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await auth.signOut();showLogin();$("regPassword").value="";msg("Registration यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
+ }catch(e){msg("Registration त्रुटी: "+e.message);}
 }
-
-// FORGOT PASSWORD
 async function forgotPassword(){
-  const email = document.getElementById("email").value.trim();
-
-  if(!email){
-    msg("आधी Email भरा.");
-    return;
-  }
-
-  try{
-    await auth.sendPasswordResetEmail(email);
-    msg("Password Reset Email पाठवला आहे.");
-  }catch(e){
-    msg("त्रुटी: " + e.message);
-  }
+ const email=$("email").value.trim();if(!email)return msg("आधी Email भरा.");
+ try{await auth.sendPasswordResetEmail(email);msg("Password Reset Email पाठवला आहे.");}catch(e){msg("त्रुटी: "+e.message);}
 }
-
-// CHANGE PASSWORD
 async function changePassword(){
-  const password = document.getElementById("newPassword").value;
-
-  if(password.length < 6){
-    msg("Password किमान 6 अक्षरांचा असावा.");
-    return;
-  }
-
-  try{
-    if(!auth.currentUser){
-      throw new Error("आधी Login करा.");
-    }
-
-    await auth.currentUser.updatePassword(password);
-
-    document.getElementById("newPassword").value = "";
-    msg("Password यशस्वीरीत्या बदलला.");
-
-    backDashboard();
-
-  }catch(e){
-    msg("त्रुटी: " + e.message + " पुन्हा Login करून प्रयत्न करा.");
-  }
+ const p=$("newPassword").value;if(p.length<6)return msg("Password किमान 6 अक्षरांचा असावा.");
+ try{if(!auth.currentUser)throw Error("आधी Login करा.");await auth.currentUser.updatePassword(p);$("newPassword").value="";backDashboard();msg("Password बदलला.");}
+ catch(e){msg("त्रुटी: "+e.message+" पुन्हा Login करून प्रयत्न करा.");}
 }
-
-// OPEN IHRAO WEBSITE
-function goWebsite(){
-  window.location.href = "https://www.ihrao.uk/";
+function showProfile(){
+ if(!auth.currentUser||!currentMemberData||currentUserIsAdmin)return msg("Profile Update उपलब्ध नाही.");
+ $("editName").value=currentMemberData.name||"";$("editPhone").value=currentMemberData.phone||"";$("editAddress").value=currentMemberData.address||"";
+ hideAll();$("profileBox").classList.remove("hidden");
 }
-
-// LOGOUT
-async function logout(){
-  try{
-    await auth.signOut();
-
-    currentMemberData = null;
-    currentUserIsAdmin = false;
-    adminMembers = [];
-
-    document.getElementById("password").value = "";
-    document.getElementById("memberSearch").value = "";
-
-    showLogin();
-    msg("Logout यशस्वी.");
-
-  }catch(e){
-    msg("Logout त्रुटी: " + e.message);
-  }
+async function updateProfile(){
+ const name=$("editName").value.trim(),phone=$("editPhone").value.trim(),address=$("editAddress").value.trim();
+ if(!name||!phone||!address)return msg("सर्व माहिती भरा.");
+ try{
+  const uid=auth.currentUser.uid;
+  await db.collection("Members").doc(uid).update({name,phone,address,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  Object.assign(currentMemberData,{name,phone,address});$("welcome").textContent="नमस्कार, "+name;
+  $("memberInfo").textContent="Member ID: "+(currentMemberData.memberId||"अद्याप उपलब्ध नाही");backDashboard();msg("Profile Update यशस्वी.");
+ }catch(e){msg("Profile त्रुटी: "+e.message);}
 }
-
-// ADMIN: LOAD MEMBERS
-async function loadAdminMembers(){
-  if(!currentUserIsAdmin || !auth.currentUser){
-    msg("Admin अधिकार आवश्यक आहेत.");
-    return;
-  }
-
-  try{
-    hideAll();
-    document.getElementById("adminPanel").classList.remove("hidden");
-
-    msg("सदस्यांची माहिती लोड होत आहे...");
-
-    const snapshot = await db.collection("Members").get();
-
-    adminMembers = snapshot.docs.map(doc=>({
-      uid: doc.id,
-      ...doc.data()
-    }));
-
-    renderAdminMembers();
-    msg("सदस्यांची माहिती उपलब्ध झाली.");
-
-  }catch(e){
-    msg("सदस्य लोड त्रुटी: " + e.message);
-  }
+function showComplaintForm(){hideAll();$("complaintBox").classList.remove("hidden");}
+async function submitComplaint(){
+ const subject=$("complaintSubject").value.trim(),description=$("complaintText").value.trim();
+ if(!subject||!description)return msg("तक्रारीचा विषय आणि माहिती लिहा.");
+ try{
+  await db.collection("Complaints").add({uid:auth.currentUser.uid,memberUid:auth.currentUser.uid,memberName:currentMemberData.name||"",memberId:currentMemberData.memberId||"",email:auth.currentUser.email,subject,description,status:"submitted",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  $("complaintSubject").value="";$("complaintText").value="";backDashboard();msg("तक्रार यशस्वीरीत्या पाठवली.");
+ }catch(e){msg("तक्रार पाठवताना त्रुटी: "+e.message);}
 }
-
-// ADMIN: SEARCH MEMBERS
-function filterAdminMembers(){
-  renderAdminMembers();
-}
-
-// ADMIN: DISPLAY MEMBERS
-function renderAdminMembers(){
-  const search = document.getElementById("memberSearch")
-    .value.toLowerCase().trim();
-
-  const list = document.getElementById("memberList");
-  list.replaceChildren();
-
-  const filtered = adminMembers.filter(m=>
-    [m.name,m.email,m.memberId,m.phone]
-      .some(v=>String(v || "").toLowerCase().includes(search))
-  );
-
-  if(!filtered.length){
-    list.textContent = "सदस्य सापडला नाही.";
-    return;
-  }
-
-  filtered.forEach(m=>{
-    const card = document.createElement("div");
-    card.className = "member-card";
-
-    const info = document.createElement("p");
-    info.textContent =
-      "नाव: " + (m.name || "") +
-      "\nMember ID: " + (m.memberId || "ID नाही") +
-      "\nEmail: " + (m.email || "") +
-      "\nMobile: " + (m.phone || "") +
-      "\nStatus: " + (m.status || "");
-
-    const status = document.createElement("select");
-
-    ["pending","approved","rejected","suspended"].forEach(s=>{
-      const option = document.createElement("option");
-      option.value = s;
-      option.textContent = s;
-
-      if(m.status === s){
-        option.selected = true;
-      }
-
-      status.appendChild(option);
-    });
-
-    const update = document.createElement("button");
-    update.textContent = "Status Update";
-    update.onclick = ()=>updateMemberStatus(m.uid,status.value);
-
-    const edit = document.createElement("button");
-    edit.textContent = "Edit Member";
-    edit.className = "secondary";
-    edit.onclick = ()=>editAdminMember(m.uid);
-
-    const del = document.createElement("button");
-    del.textContent = "Delete Member";
-    del.className = "secondary";
-    del.onclick = ()=>deleteAdminMember(m.uid);
-
-    card.append(info,status,update,edit,del);
-    list.appendChild(card);
+async function loadMyLetters(){
+ if(!auth.currentUser||currentUserIsAdmin)return msg("Member Login आवश्यक आहे.");
+ hideAll();$("myLettersBox").classList.remove("hidden");$("myLettersList").textContent="पत्रे लोड होत आहेत...";
+ try{
+  const s=await db.collection("AppointmentLetters").where("memberUid","==",auth.currentUser.uid).get();
+  const box=$("myLettersList");box.replaceChildren();
+  if(s.empty){box.textContent="अद्याप Appointment Letter उपलब्ध नाही.";return;}
+  s.forEach(d=>{const x=d.data(),card=document.createElement("div");card.className="member-card";
+   const p=document.createElement("p");p.textContent=(x.title||"Appointment Letter")+"\n"+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleDateString("en-IN"):"");
+   const b=document.createElement("button");b.textContent="पत्र पाहा / Print PDF";b.onclick=()=>printLetter(x);card.append(p,b);box.append(card);
   });
+ }catch(e){$("myLettersList").textContent="त्रुटी: "+e.message;}
 }
-
-// ADMIN: UPDATE MEMBER STATUS
-async function updateMemberStatus(uid,newStatus){
-  if(!currentUserIsAdmin || !auth.currentUser){
-    msg("Admin अधिकार आवश्यक आहेत.");
-    return;
-  }
-
-  try{
-    const memberRef = db.collection("Members").doc(uid);
-    const doc = await memberRef.get();
-
-    if(!doc.exists){
-      throw new Error("सदस्य सापडला नाही.");
-    }
-
-    const data = doc.data();
-
-    await memberRef.update({
-      status: newStatus,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    if(data.memberId){
-      const publicRef = db.collection("PublicMembers").doc(data.memberId);
-
-      if(newStatus === "approved"){
-        // PublicMembers मध्ये फक्त आवश्यक सार्वजनिक माहिती
-        await publicRef.set({
-          name: data.name || "",
-          memberId: data.memberId,
-          status: "approved",
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }else{
-        await publicRef.delete();
-      }
-    }
-
-    msg("सदस्य Status Update झाला.");
-    await loadAdminMembers();
-
-  }catch(e){
-    msg("Status Update त्रुटी: " + e.message);
-  }
+async function loadAdminMembers(){
+ if(!currentUserIsAdmin||!auth.currentUser)return msg("Admin अधिकार आवश्यक आहेत.");
+ hideAll();$("adminPanel").classList.remove("hidden");$("adminContent").replaceChildren();msg("सदस्य लोड होत आहेत...");
+ try{
+  const s=await db.collection("Members").get();adminMembers=s.docs.map(d=>({uid:d.id,...d.data()}));renderAdminMembers();msg("सदस्यांची माहिती उपलब्ध झाली.");
+ }catch(e){msg("सदस्य लोड त्रुटी: "+e.message);}
 }
-
-// ADMIN: EDIT MEMBER
+function renderAdminMembers(){
+ const root=$("adminContent");root.replaceChildren();
+ const search=document.createElement("input");search.placeholder="नाव / Member ID / Email / Mobile शोधा";search.id="memberSearch";
+ const list=document.createElement("div");root.append(search,list);
+ function draw(){
+  list.replaceChildren();const q=search.value.toLowerCase().trim();
+  const rows=adminMembers.filter(m=>[m.name,m.email,m.memberId,m.phone].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(!rows.length){list.textContent="सदस्य सापडला नाही.";return;}
+  rows.forEach(m=>{
+   const c=document.createElement("div");c.className="member-card";
+   const photo=m.photoUrl||m.photoURL||m.photo||"";
+   if(photo){const im=document.createElement("img");im.className="photo";im.src=photo;im.alt="Member photo";im.onerror=()=>im.remove();c.append(im);}
+   const p=document.createElement("p");p.textContent="नाव: "+(m.name||"")+"\nMember ID: "+(m.memberId||"ID नाही")+"\nEmail: "+(m.email||"")+"\nMobile: "+(m.phone||"")+"\nपत्ता: "+(m.address||"")+"\nStatus: "+(m.status||"");c.append(p);
+   const sel=document.createElement("select");["pending","approved","rejected","suspended"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=m.status===v;sel.append(o);});
+   const up=document.createElement("button");up.textContent="Status Update";up.onclick=()=>updateMemberStatus(m.uid,sel.value);
+   const ed=document.createElement("button");ed.className="secondary";ed.textContent="Edit Member";ed.onclick=()=>editAdminMember(m.uid);
+   const del=document.createElement("button");del.className="danger";del.textContent="Delete Firestore Record";del.onclick=()=>deleteAdminMember(m.uid);
+   const letter=document.createElement("button");letter.className="secondary";letter.textContent="या सदस्यासाठी Appointment Letter";letter.onclick=()=>showLetterForm(m.uid);
+   c.append(sel,up,ed,del,letter);list.append(c);
+  });
+ }
+ search.addEventListener("input",draw);draw();
+}
+async function updateMemberStatus(uid,status){
+ if(!currentUserIsAdmin)return msg("Admin अधिकार आवश्यक आहेत.");
+ try{
+  const ref=db.collection("Members").doc(uid),s=await ref.get();if(!s.exists)throw Error("सदस्य सापडला नाही.");
+  const m=s.data();await ref.update({status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(m.memberId){const pub=db.collection("PublicMembers").doc(m.memberId);if(status==="approved")await pub.set({name:m.name||"",memberId:m.memberId,status:"approved",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});else await pub.delete();}
+  msg("Status Update झाला.");await loadAdminMembers();
+ }catch(e){msg("Status त्रुटी: "+e.message);}
+}
 async function editAdminMember(uid){
-  if(!currentUserIsAdmin){
-    msg("Admin अधिकार आवश्यक आहेत.");
-    return;
-  }
-
-  const member = adminMembers.find(m=>m.uid === uid);
-
-  if(!member){
-    msg("सदस्य सापडला नाही.");
-    return;
-  }
-
-  const name = prompt("सदस्याचे नाव:",member.name || "");
-  if(name === null) return;
-
-  const phone = prompt("मोबाईल नंबर:",member.phone || "");
-  if(phone === null) return;
-
-  const address = prompt("पत्ता:",member.address || "");
-  if(address === null) return;
-
-  if(!name.trim() || !phone.trim() || !address.trim()){
-    msg("सर्व माहिती भरणे आवश्यक आहे.");
-    return;
-  }
-
-  try{
-    await db.collection("Members").doc(uid).update({
-      name: name.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    // Approved सदस्याचे PublicMembers नावही अपडेट करा
-    if(member.memberId && member.status === "approved"){
-      await db.collection("PublicMembers").doc(member.memberId).set({
-        name: name.trim(),
-        memberId: member.memberId,
-        status: "approved",
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    }
-
-    msg("सदस्य माहिती Update झाली.");
-    await loadAdminMembers();
-
-  }catch(e){
-    msg("Edit त्रुटी: " + e.message);
-  }
+ const m=adminMembers.find(x=>x.uid===uid);if(!m)return msg("सदस्य सापडला नाही.");
+ const name=prompt("सदस्याचे नाव:",m.name||"");if(name===null)return;
+ const phone=prompt("मोबाईल नंबर:",m.phone||"");if(phone===null)return;
+ const address=prompt("पत्ता:",m.address||"");if(address===null)return;
+ const photoUrl=prompt("फोटो URL (नसेल तर रिकामे ठेवा):",m.photoUrl||m.photoURL||m.photo||"");if(photoUrl===null)return;
+ if(!name.trim()||!phone.trim()||!address.trim())return msg("नाव, मोबाईल आणि पत्ता आवश्यक.");
+ try{
+  await db.collection("Members").doc(uid).update({name:name.trim(),phone:phone.trim(),address:address.trim(),photoUrl:photoUrl.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(m.memberId&&m.status==="approved")await db.collection("PublicMembers").doc(m.memberId).set({name:name.trim(),memberId:m.memberId,status:"approved",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  msg("सदस्य माहिती अपडेट झाली.");await loadAdminMembers();
+ }catch(e){msg("Edit त्रुटी: "+e.message);}
 }
-
-// ADMIN: DELETE MEMBER RECORD
 async function deleteAdminMember(uid){
-  if(!currentUserIsAdmin || !auth.currentUser){
-    msg("Admin अधिकार आवश्यक आहेत.");
-    return;
-  }
-
-  if(!confirm("या सदस्याची Firestore नोंद कायमची Delete करायची आहे का?")){
-    return;
-  }
-
-  try{
-    const memberRef = db.collection("Members").doc(uid);
-    const doc = await memberRef.get();
-
-    if(!doc.exists){
-      throw new Error("सदस्य सापडला नाही.");
-    }
-
-    const data = doc.data();
-
-    if(data.memberId){
-      await db.collection("PublicMembers").doc(data.memberId).delete();
-    }
-
-    await memberRef.delete();
-
-    msg("सदस्याची Firestore नोंद Delete झाली.");
-    await loadAdminMembers();
-
-  }catch(e){
-    msg("Delete त्रुटी: " + e.message);
-  }
+ if(!currentUserIsAdmin)return msg("Admin अधिकार आवश्यक आहेत.");
+ if(currentAdminRole!=="super_admin")return msg("सदस्याची नोंद Delete करण्याचा अधिकार फक्त Super Admin कडे आहे.");
+ if(!confirm("या सदस्याची Firestore नोंद आणि PublicMembers नोंद हटवायची का? Firebase Authentication खाते हटणार नाही."))return;
+ try{const s=await db.collection("Members").doc(uid).get();if(!s.exists)throw Error("सदस्य सापडला नाही.");const m=s.data();if(m.memberId)await db.collection("PublicMembers").doc(m.memberId).delete();await db.collection("Members").doc(uid).delete();msg("Firestore नोंद हटवली. Firebase Login खाते कायम आहे.");await loadAdminMembers();}
+ catch(e){msg("Delete त्रुटी: "+e.message);}
+}
+async function loadComplaints(){
+ if(!currentUserIsAdmin)return msg("Admin अधिकार आवश्यक आहेत.");
+ hideAll();$("adminPanel").classList.remove("hidden");const root=$("adminContent");root.textContent="तक्रारी लोड होत आहेत...";
+ try{
+  const s=await db.collection("Complaints").get();root.replaceChildren();
+  if(s.empty){root.textContent="तक्रारी उपलब्ध नाहीत.";return;}
+  s.forEach(d=>{
+   const x=d.data(),c=document.createElement("div");c.className="member-card";
+   const p=document.createElement("p");p.textContent="विषय: "+(x.subject||"")+"\nसदस्य: "+(x.memberName||"")+"\nMember ID: "+(x.memberId||"")+"\nतक्रार: "+(x.description||"")+"\nStatus: "+(x.status||"")+"\nAdmin Reply: "+(x.adminReply||"नाही");c.append(p);
+   const reply=document.createElement("textarea");reply.placeholder="Admin उत्तर";reply.value=x.adminReply||"";
+   const status=document.createElement("select");["submitted","in_review","resolved","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=(x.status||"submitted")===v;status.append(o);});
+   const save=document.createElement("button");save.textContent="उत्तर आणि Status Save";save.onclick=async()=>{try{await db.collection("Complaints").doc(d.id).update({adminReply:reply.value.trim(),status:status.value,repliedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg("तक्रारीचे उत्तर आणि Status सेव्ह झाले.");loadComplaints();}catch(e){msg("Save त्रुटी: "+e.message);}};
+   c.append(reply,status,save);root.append(c);
+  });
+ }catch(e){root.textContent="तक्रारी लोड त्रुटी: "+e.message;}
+}
+function showLetterForm(memberUid=""){
+ if(!currentUserIsAdmin)return msg("Admin अधिकार आवश्यक आहेत.");
+ hideAll();$("adminPanel").classList.remove("hidden");const root=$("adminContent");root.replaceChildren();
+ const heading=document.createElement("h3");heading.textContent="Appointment Letter तयार करा";root.append(heading);
+ const memberSelect=document.createElement("select");memberSelect.id="letterMember";
+ const blank=document.createElement("option");blank.value="";blank.textContent="सदस्य निवडा";memberSelect.append(blank);
+ adminMembers.forEach(m=>{const o=document.createElement("option");o.value=m.uid;o.textContent=(m.name||"Member")+" — "+(m.memberId||"ID नाही");o.selected=m.uid===memberUid;memberSelect.append(o);});
+ const title=document.createElement("input");title.id="letterTitle";title.placeholder="पत्राचे शीर्षक / Appointment";
+ const position=document.createElement("input");position.id="letterPosition";position.placeholder="नियुक्त पद";
+ const body=document.createElement("textarea");body.id="letterBody";body.placeholder="नियुक्ती पत्राचा संपूर्ण मजकूर";
+ const logo=document.createElement("input");logo.id="letterLogo";logo.placeholder="IHRAO Logo URL (ऐच्छिक)";
+ const signature=document.createElement("input");signature.id="letterSignature";signature.placeholder="अधिकृत सहीची Image URL (ऐच्छिक)";
+ const save=document.createElement("button");save.textContent="पत्र Save करा आणि PDF Print करा";save.onclick=saveAppointmentLetter;
+ [memberSelect,title,position,body,logo,signature,save].forEach(el=>root.append(el));
+ const note=document.createElement("p");note.className="small";note.textContent="फक्त अधिकृतरीत्या वापरण्याची परवानगी असलेला लोगो आणि सहीचा URL भरा. PDF तयार करण्यासाठी Print संवादात Save as PDF निवडा.";root.append(note);
+}
+async function saveAppointmentLetter(){
+ const uid=$("letterMember").value,title=$("letterTitle").value.trim(),position=$("letterPosition").value.trim(),body=$("letterBody").value.trim(),logoUrl=$("letterLogo").value.trim(),signatureUrl=$("letterSignature").value.trim();
+ if(!uid||!title||!position||!body)return msg("सदस्य, शीर्षक, पद आणि पत्राचा मजकूर आवश्यक आहे.");
+ try{
+  const m=adminMembers.find(x=>x.uid===uid)||((await db.collection("Members").doc(uid).get()).data());
+  if(!m)throw Error("सदस्य माहिती मिळाली नाही.");
+  const record={memberUid:uid,memberName:m.name||"",memberId:m.memberId||"",title,position,body,logoUrl,signatureUrl,photoUrl:m.photoUrl||m.photoURL||m.photo||"",createdBy:auth.currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await db.collection("AppointmentLetters").add(record);msg("Appointment Letter सेव्ह झाले. PDF Print उघडत आहे.");printLetter({...record,createdAt:new Date()});
+ }catch(e){msg("Appointment Letter त्रुटी: "+e.message);}
+}
+function printLetter(x){
+ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const photo=x.photoUrl||"",logo=x.logoUrl||"",sign=x.signatureUrl||"";
+ const w=window.open("","_blank");if(!w)return msg("Popup blocked. Browser मध्ये Pop-ups allow करा.");
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>IHRAO Appointment Letter</title><style>body{font-family:Arial;padding:35px;color:#111}.head{text-align:center;border-bottom:2px solid #173f70;padding-bottom:12px}.head img{max-height:75px;max-width:110px}.row{display:flex;justify-content:space-between;align-items:flex-start;margin:20px 0}.photo{width:100px;height:120px;object-fit:cover;border:1px solid #aaa}.body{white-space:pre-wrap;line-height:1.7;min-height:220px}.sign{max-width:150px;max-height:65px;display:block}@media print{button{display:none}}</style></head><body><div class="head">${logo?`<img src="${esc(logo)}">`:""}<h2>International Human Rights Ambassadors Organisation</h2><p>Appointment Letter</p></div><div class="row"><div><p><b>Member Name:</b> ${esc(x.memberName)}</p><p><b>Member ID:</b> ${esc(x.memberId)}</p><p><b>Appointed Position:</b> ${esc(x.position)}</p></div>${photo?`<img class="photo" src="${esc(photo)}">`:""}</div><h3>${esc(x.title)}</h3><div class="body">${esc(x.body)}</div><div style="margin-top:50px">${sign?`<img class="sign" src="${esc(sign)}">`:""}<b>Authorized Signatory</b><p>National President</p><p>Sachin Haribhau Magar</p></div><button onclick="window.print()">Print / Save as PDF</button></body></html>`);
+ w.document.close();
+}
+async function logout(){
+ try{await auth.signOut();currentMemberData=null;currentUserIsAdmin=false;currentAdminRole="";adminMembers=[];$("password").value="";showLogin();msg("Logout यशस्वी.");}
+ catch(e){msg("Logout त्रुटी: "+e.message);}
 }
 </script>
-
 </body>
 </html>
