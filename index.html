@@ -9,44 +9,44 @@
 <style>
 *{box-sizing:border-box}
 body{
- font-family:Arial,sans-serif;
- background:#eef3fa;
- margin:0;
- padding:20px;
- color:#222
+  font-family:Arial,sans-serif;
+  background:#eef3fa;
+  margin:0;
+  padding:20px;
+  color:#222;
 }
 .container{
- max-width:480px;
- margin:25px auto;
- background:white;
- padding:24px;
- border-radius:12px;
- box-shadow:0 3px 15px #0002
+  max-width:480px;
+  margin:25px auto;
+  background:white;
+  padding:24px;
+  border-radius:12px;
+  box-shadow:0 3px 15px #0002;
 }
 h2{text-align:center;color:#123d70}
 input,button{
- width:100%;
- padding:13px;
- margin:8px 0;
- border-radius:7px;
- font-size:16px
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border-radius:7px;
+  font-size:16px;
 }
 input{border:1px solid #bbb}
 button{
- border:0;
- background:#164b83;
- color:white;
- cursor:pointer
+  border:0;
+  background:#164b83;
+  color:white;
+  cursor:pointer;
 }
 button.secondary{background:#687789}
 .hidden{display:none}
 .msg{
- padding:10px;
- margin-top:10px;
- border-radius:6px;
- background:#eef3fa;
- white-space:pre-wrap;
- overflow-wrap:anywhere
+  padding:10px;
+  margin-top:10px;
+  border-radius:6px;
+  background:#eef3fa;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 </style>
 </head>
@@ -59,6 +59,7 @@ button.secondary{background:#687789}
 International Human Rights Ambassadors Organisation
 </p>
 
+<!-- LOGIN -->
 <div id="loginBox">
 <h3>Member / Admin Login</h3>
 
@@ -68,9 +69,9 @@ International Human Rights Ambassadors Organisation
 <button onclick="login()">Login</button>
 <button class="secondary" onclick="forgotPassword()">Forgot Password</button>
 <button class="secondary" onclick="showRegister()">New Member Registration</button>
-<button class="secondary" onclick="showChange()">Change Password</button>
 </div>
 
+<!-- REGISTRATION -->
 <div id="registerBox" class="hidden">
 <h3>New Member Registration</h3>
 
@@ -84,6 +85,7 @@ International Human Rights Ambassadors Organisation
 <button class="secondary" onclick="showLogin()">Back to Login</button>
 </div>
 
+<!-- CHANGE PASSWORD -->
 <div id="changeBox" class="hidden">
 <h3>Change Password</h3>
 
@@ -91,15 +93,39 @@ International Human Rights Ambassadors Organisation
 placeholder="New Password (minimum 6 characters)">
 
 <button onclick="changePassword()">Update Password</button>
-<button class="secondary" onclick="showLogin()">Back</button>
+<button class="secondary" onclick="backDashboard()">Back</button>
 </div>
 
+<!-- MEMBER / ADMIN DASHBOARD -->
 <div id="dashboard" class="hidden">
 <h3 id="welcome"></h3>
 <p id="memberInfo"></p>
 
+<button id="profileButton" class="secondary"
+onclick="showProfile()">Update Profile</button>
+
+<button class="secondary"
+onclick="showChange()">Change Password</button>
+
 <button onclick="goWebsite()">Open IHRAO Website</button>
 <button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<!-- PROFILE UPDATE -->
+<div id="profileBox" class="hidden">
+<h3>Update Member Profile</h3>
+
+<label>Full Name</label>
+<input id="editName" placeholder="Full Name">
+
+<label>Mobile Number</label>
+<input id="editPhone" placeholder="Mobile Number">
+
+<label>Address</label>
+<input id="editAddress" placeholder="Address">
+
+<button onclick="updateProfile()">Save Changes</button>
+<button class="secondary" onclick="backDashboard()">Back to Dashboard</button>
 </div>
 
 <div id="message" class="msg">कृपया Login करा.</div>
@@ -112,189 +138,298 @@ placeholder="New Password (minimum 6 characters)">
 
 <script>
 const firebaseConfig = {
- apiKey: "AIzaSyBAKw9sUyKFBoPXY8NpwmGA-GSx6hPKk84",
- authDomain: "ihrao-7e029.firebaseapp.com",
- projectId: "ihrao-7e029",
- storageBucket: "ihrao-7e029.firebasestorage.app",
- messagingSenderId: "611623504084",
- appId: "1:611623504084:web:3a4d355c05719d17549341"
+  apiKey: "AIzaSyBAKw9sUyKFBoPXY8NpwmGA-GSx6hPKk84",
+  authDomain: "ihrao-7e029.firebaseapp.com",
+  projectId: "ihrao-7e029",
+  storageBucket: "ihrao-7e029.firebasestorage.app",
+  messagingSenderId: "611623504084",
+  appId: "1:611623504084:web:3a4d355c05719d17549341"
 };
 
 if (!firebase.apps.length) {
- firebase.initializeApp(firebaseConfig);
+  firebase.initializeApp(firebaseConfig);
 }
 
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+let currentMemberData = null;
+let currentUserIsAdmin = false;
+
 function msg(t){
- document.getElementById("message").textContent=t;
+  document.getElementById("message").textContent = t;
 }
 
 function hideAll(){
- ["loginBox","registerBox","changeBox","dashboard"].forEach(id=>{
-  document.getElementById(id).classList.add("hidden");
- });
+  [
+    "loginBox",
+    "registerBox",
+    "changeBox",
+    "dashboard",
+    "profileBox"
+  ].forEach(id=>{
+    document.getElementById(id).classList.add("hidden");
+  });
 }
 
 function showLogin(){
- hideAll();
- document.getElementById("loginBox").classList.remove("hidden");
+  hideAll();
+  document.getElementById("loginBox").classList.remove("hidden");
 }
 
 function showRegister(){
- hideAll();
- document.getElementById("registerBox").classList.remove("hidden");
+  hideAll();
+  document.getElementById("registerBox").classList.remove("hidden");
 }
 
 function showChange(){
- if(!auth.currentUser){
-  msg("आधी Login करा.");
-  return;
- }
- hideAll();
- document.getElementById("changeBox").classList.remove("hidden");
-}
-
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- if(!email || !password){
-  msg("Email आणि Password भरा.");
-  return;
- }
-
- try{
-  const result=await auth.signInWithEmailAndPassword(email,password);
-  const uid=result.user.uid;
-
-  const admin=await db.collection("Admins").doc(uid).get();
-
-  if(admin.exists){
-   const role=admin.data().role;
-
-   if(role==="admin" || role==="super_admin"){
-    hideAll();
-    document.getElementById("dashboard").classList.remove("hidden");
-    document.getElementById("welcome").textContent="नमस्कार, Admin";
-    document.getElementById("memberInfo").textContent="Admin Login यशस्वी.";
-    msg("Admin Login यशस्वी.");
+  if(!auth.currentUser){
+    msg("आधी Login करा.");
     return;
-   }
-  }
-
-  const member=await db.collection("Members").doc(uid).get();
-
-  if(!member.exists){
-   await auth.signOut();
-   throw new Error("सदस्य माहिती सापडली नाही.");
-  }
-
-  if(member.data().status!=="approved"){
-   await auth.signOut();
-   throw new Error("तुमचे सदस्यत्व अद्याप मंजूर झालेले नाही.");
   }
 
   hideAll();
+  document.getElementById("changeBox").classList.remove("hidden");
+}
+
+function backDashboard(){
+  hideAll();
   document.getElementById("dashboard").classList.remove("hidden");
-
-  document.getElementById("welcome").textContent=
-   "नमस्कार, "+(member.data().name||"Member");
-
-  document.getElementById("memberInfo").textContent=
-   "Member ID: "+(member.data().memberId||"अद्याप उपलब्ध नाही");
-
-  msg("Member Login यशस्वी.");
-
- }catch(e){
-  msg("Login त्रुटी: "+e.message);
- }
 }
 
-async function register(){
- const name=document.getElementById("regName").value.trim();
- const phone=document.getElementById("regPhone").value.trim();
- const address=document.getElementById("regAddress").value.trim();
- const email=document.getElementById("regEmail").value.trim();
- const password=document.getElementById("regPassword").value;
+// LOGIN
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
- if(!name || !phone || !address || !email || password.length<6){
-  msg("सर्व माहिती भरा. Password किमान 6 अक्षरांचा असावा.");
-  return;
- }
-
- try{
-  const result=await auth.createUserWithEmailAndPassword(email,password);
-
-  await db.collection("Members").doc(result.user.uid).set({
-   name:name,
-   phone:phone,
-   address:address,
-   email:email,
-   status:"pending",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-
-  await auth.signOut();
-  showLogin();
-  msg("Registration यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
-
- }catch(e){
-  msg("Registration त्रुटी: "+e.message);
- }
-}
-
-async function forgotPassword(){
- const email=document.getElementById("email").value.trim();
-
- if(!email){
-  msg("आधी Email भरा.");
-  return;
- }
-
- try{
-  await auth.sendPasswordResetEmail(email);
-  msg("Password Reset Email पाठवला आहे.");
- }catch(e){
-  msg("त्रुटी: "+e.message);
- }
-}
-
-async function changePassword(){
- const password=document.getElementById("newPassword").value;
-
- if(password.length<6){
-  msg("Password किमान 6 अक्षरांचा असावा.");
-  return;
- }
-
- try{
-  if(!auth.currentUser){
-   throw new Error("आधी Login करा.");
+  if(!email || !password){
+    msg("Email आणि Password भरा.");
+    return;
   }
 
-  await auth.currentUser.updatePassword(password);
-  msg("Password यशस्वीरीत्या बदलला.");
-  showLogin();
+  try{
+    const result = await auth.signInWithEmailAndPassword(email,password);
+    const uid = result.user.uid;
 
- }catch(e){
-  msg("त्रुटी: "+e.message+" पुन्हा Login करून प्रयत्न करा.");
- }
+    // ADMIN CHECK
+    const admin = await db.collection("Admins").doc(uid).get();
+
+    if(admin.exists){
+      const role = admin.data().role;
+
+      if(role === "admin" || role === "super_admin"){
+        currentUserIsAdmin = true;
+        currentMemberData = null;
+
+        hideAll();
+        document.getElementById("dashboard").classList.remove("hidden");
+
+        document.getElementById("welcome").textContent = "नमस्कार, Admin";
+        document.getElementById("memberInfo").textContent = "Admin Login यशस्वी.";
+        document.getElementById("profileButton").style.display = "none";
+
+        msg("Admin Login यशस्वी.");
+        return;
+      }
+    }
+
+    // MEMBER CHECK
+    const member = await db.collection("Members").doc(uid).get();
+
+    if(!member.exists){
+      await auth.signOut();
+      throw new Error("सदस्य माहिती सापडली नाही.");
+    }
+
+    const data = member.data();
+
+    if(data.status !== "approved"){
+      await auth.signOut();
+      throw new Error("तुमचे सदस्यत्व अद्याप मंजूर झालेले नाही.");
+    }
+
+    currentUserIsAdmin = false;
+    currentMemberData = data;
+
+    hideAll();
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("welcome").textContent =
+      "नमस्कार, " + (data.name || "Member");
+
+    document.getElementById("memberInfo").textContent =
+      "Member ID: " + (data.memberId || "अद्याप उपलब्ध नाही");
+
+    document.getElementById("profileButton").style.display = "block";
+
+    msg("Member Login यशस्वी.");
+
+  }catch(e){
+    msg("Login त्रुटी: " + e.message);
+  }
 }
 
+// SHOW PROFILE FORM
+function showProfile(){
+  if(!auth.currentUser || !currentMemberData || currentUserIsAdmin){
+    msg("Profile Update उपलब्ध नाही.");
+    return;
+  }
+
+  document.getElementById("editName").value =
+    currentMemberData.name || "";
+
+  document.getElementById("editPhone").value =
+    currentMemberData.phone || "";
+
+  document.getElementById("editAddress").value =
+    currentMemberData.address || "";
+
+  hideAll();
+  document.getElementById("profileBox").classList.remove("hidden");
+}
+
+// SAVE PROFILE
+async function updateProfile(){
+  const name = document.getElementById("editName").value.trim();
+  const phone = document.getElementById("editPhone").value.trim();
+  const address = document.getElementById("editAddress").value.trim();
+
+  if(!name || !phone || !address){
+    msg("सर्व माहिती भरा.");
+    return;
+  }
+
+  try{
+    if(!auth.currentUser || !currentMemberData || currentUserIsAdmin){
+      throw new Error("आधी Member Login करा.");
+    }
+
+    const uid = auth.currentUser.uid;
+
+    await db.collection("Members").doc(uid).update({
+      name: name,
+      phone: phone,
+      address: address,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    currentMemberData.name = name;
+    currentMemberData.phone = phone;
+    currentMemberData.address = address;
+
+    document.getElementById("welcome").textContent =
+      "नमस्कार, " + name;
+
+    hideAll();
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    msg("Profile Update यशस्वी.");
+
+  }catch(e){
+    msg("Profile Update त्रुटी: " + e.message);
+  }
+}
+
+// REGISTRATION
+async function register(){
+  const name = document.getElementById("regName").value.trim();
+  const phone = document.getElementById("regPhone").value.trim();
+  const address = document.getElementById("regAddress").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value;
+
+  if(!name || !phone || !address || !email || password.length < 6){
+    msg("सर्व माहिती भरा. Password किमान 6 अक्षरांचा असावा.");
+    return;
+  }
+
+  try{
+    const result = await auth.createUserWithEmailAndPassword(email,password);
+
+    await db.collection("Members").doc(result.user.uid).set({
+      name: name,
+      phone: phone,
+      address: address,
+      email: email,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await auth.signOut();
+    showLogin();
+
+    msg("Registration यशस्वी. Admin मंजुरीची प्रतीक्षा करा.");
+
+  }catch(e){
+    msg("Registration त्रुटी: " + e.message);
+  }
+}
+
+// FORGOT PASSWORD
+async function forgotPassword(){
+  const email = document.getElementById("email").value.trim();
+
+  if(!email){
+    msg("आधी Email भरा.");
+    return;
+  }
+
+  try{
+    await auth.sendPasswordResetEmail(email);
+    msg("Password Reset Email पाठवला आहे.");
+  }catch(e){
+    msg("त्रुटी: " + e.message);
+  }
+}
+
+// CHANGE PASSWORD
+async function changePassword(){
+  const password = document.getElementById("newPassword").value;
+
+  if(password.length < 6){
+    msg("Password किमान 6 अक्षरांचा असावा.");
+    return;
+  }
+
+  try{
+    if(!auth.currentUser){
+      throw new Error("आधी Login करा.");
+    }
+
+    await auth.currentUser.updatePassword(password);
+
+    document.getElementById("newPassword").value = "";
+    msg("Password यशस्वीरीत्या बदलला.");
+
+    backDashboard();
+
+  }catch(e){
+    msg("त्रुटी: " + e.message + " पुन्हा Login करून प्रयत्न करा.");
+  }
+}
+
+// WEBSITE
 function goWebsite(){
- window.location.href="https://www.ihrao.uk/";
+  window.location.href = "https://www.ihrao.uk/";
 }
 
+// LOGOUT
 async function logout(){
- try{
-  await auth.signOut();
-  showLogin();
-  msg("Logout यशस्वी.");
- }catch(e){
-  msg("Logout त्रुटी: "+e.message);
- }
+  try{
+    await auth.signOut();
+
+    currentMemberData = null;
+    currentUserIsAdmin = false;
+
+    document.getElementById("password").value = "";
+    showLogin();
+
+    msg("Logout यशस्वी.");
+
+  }catch(e){
+    msg("Logout त्रुटी: " + e.message);
+  }
 }
 </script>
 
